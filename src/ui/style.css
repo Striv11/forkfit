@@ -201,3 +201,22 @@ dd {
     scroll-behavior: smooth;
   }
 }
+
+#custom-foods {
+  margin: var(--space-4, 1rem) 0;
+}
+#custom-foods form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-3, 0.75rem);
+}
+.custom-list {
+  list-style: none;
+  padding: 0;
+}
+.custom-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}

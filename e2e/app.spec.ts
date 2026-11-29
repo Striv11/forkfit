@@ -77,3 +77,20 @@ test("solving updates the URL and a shared link restores the plan", async ({
   await expect(page.locator('input[name="protein"]')).toHaveValue("80");
   await expect(page.locator('select[name="diet"]')).toHaveValue("vegan");
 });
+
+test("custom food is saved, survives reload and is used by the solver", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#custom-foods summary").click();
+  await page.locator('#custom-form input[name="name"]').fill("Mega protein");
+  await page.locator('#custom-form input[name="price"]').fill("0.01");
+  await page.locator('#custom-form input[name="protein"]').fill("60");
+  await page.locator('#custom-form button[type="submit"]').click();
+  await expect(page.locator("#custom-list")).toContainText("Mega protein");
+  await page.reload();
+  await expect(page.locator("#custom-list")).toContainText("Mega protein");
+  await page.locator('input[name="protein"]').first().fill("120");
+  await page.locator('#form button[type="submit"]').click();
+  await expect(page.locator("#result")).toContainText("Mega protein");
+});

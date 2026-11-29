@@ -25,6 +25,8 @@ Hitting nutrition targets (calories, protein, fibre, a sodium ceiling...) while 
 - `src/model/explain.ts`: `explain(plan)` turns shadow prices into sentences ("each extra g of protein costs ~$0.04/day", "X is at its cap"); `filterByDiet` implements vegan/vegetarian presets.
 - `src/ui/`: vanilla TypeScript + Vite, static build. `form.ts` validates form text into model inputs (plus presets), `view.ts` renders results as escaped HTML strings (pure, unit-tested without a DOM), `shortcuts.ts` holds keyboard/theme logic and static sections (landing, help, loading); `main.ts` wires the DOM. Styling uses CSS custom properties with light/dark themes (system preference, toggle persisted in localStorage).
 
+`src/ui/customFoods.ts` validates user-added foods and persists them in localStorage (corrupt stored data is dropped, never trusted); they join the built-in database at solve time.
+
 Shortcuts: `/` focus form, `Enter` solve, `?` help, `Esc` close help.
 
 Invariants: solver never returns a point violating a constraint beyond 1e-7; `x >= 0` always; malformed input throws.

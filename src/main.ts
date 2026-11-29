@@ -8,6 +8,14 @@ import {
   queryToForm,
   type FormValues,
 } from "./ui/form";
+import {
+  loadCustomFoods,
+  parseCustomFood,
+  renderCustomFoodForm,
+  renderCustomFoodList,
+  saveCustomFoods,
+  type CustomFoodForm,
+} from "./ui/customFoods";
 import { esc, renderEmpty, renderResult } from "./ui/view";
 import {
   renderHelp,
@@ -59,9 +67,51 @@ if (app) {
       <button type="submit">Plan my day</button>
     </form>
     <section id="result" aria-live="polite">${renderEmpty()}</section>
-    ${renderLanding()}${renderHelp()}`;
+    ${renderCustomFoodForm()}${renderLanding()}${renderHelp()}`;
 
   const form = document.getElementById("form") as HTMLFormElement;
+  let custom = loadCustomFoods(localStorage);
+  const customList = document.getElementById("custom-list") as HTMLElement;
+  const customForm = document.getElementById("custom-form") as HTMLFormElement;
+  const showCustom = () => {
+    customList.innerHTML = renderCustomFoodList(custom);
+  };
+  showCustom();
+  customList.addEventListener("click", (ev) => {
+    const id = (ev.target as HTMLElement).closest("button")?.dataset.remove;
+    if (!id) return;
+    custom = custom.filter((f) => f.id !== id);
+    saveCustomFoods(localStorage, custom);
+    showCustom();
+  });
+  customForm.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    for (const el of Array.from(customForm.querySelectorAll(".field-error")))
+      el.textContent = "";
+    const v: Record<string, string> = {};
+    for (const el of Array.from(customForm.elements))
+      if (
+        (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) &&
+        el.name
+      )
+        v[el.name] = el.value;
+    const r = parseCustomFood(
+      v as CustomFoodForm,
+      custom.map((f) => f.id),
+    );
+    if (!r.ok) {
+      for (const [k, msg] of Object.entries(r.errors)) {
+        const slot = document.getElementById(`cerr-${k}`);
+        if (slot) slot.textContent = msg;
+      }
+      return;
+    }
+    custom = [...custom, r.food];
+    if (!saveCustomFoods(localStorage, custom))
+      alert("Could not save: browser storage is unavailable or full.");
+    customForm.reset();
+    showCustom();
+  });
   const result = document.getElementById("result") as HTMLElement;
 
   const read = (): FormValues => {
@@ -135,7 +185,11 @@ if (app) {
     result.innerHTML = renderLoading();
     // Yield so the loading state paints before the (synchronous) solve.
     setTimeout(() => {
-      const r = planMeal(filterByDiet(FOODS, diet), targets, limits);
+      const r = planMeal(
+        filterByDiet([...FOODS, ...custom], diet),
+        targets,
+        limits,
+      );
       result.innerHTML = renderResult(r, budget);
     }, 0);
   });

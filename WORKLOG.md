@@ -49,3 +49,9 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Shareable URL: `formToQuery`/`queryToForm` in `src/ui/form.ts`. A successful solve writes the targets to the query string (`history.replaceState`); loading a URL with known keys prefills the form and solves immediately. Unknown keys are ignored, values are length-capped and still go through `parseForm`, so a hand-edited link yields normal field errors. 3 new unit tests (round-trip over all presets, empty/unknown, bad values).
 - Added an e2e test (solve, check URL, reload the URL, plan and fields restored). Not run here: no Chromium in this environment, so it is unverified until CI. `check.sh` passes (47 tests).
 - Next: custom foods in localStorage, screenshots in README, axe a11y pass.
+
+## 2026-11-29 (Day 7, part 2)
+- Custom foods: `src/ui/customFoods.ts` (validation, `custom:` ids made unique, load/save against localStorage, escaped list rendering) plus a collapsible "Custom foods" form in the UI. Saved foods are merged with the built-in database before the diet filter and solve.
+- Stored data is treated as untrusted: every entry is re-validated on load, corrupt JSON or bad entries are dropped, and a failing `setItem` is reported to the user rather than thrown.
+- 8 new unit tests (`tests/customFoods.test.ts`), including a cheap custom food being chosen by the solver; added an e2e test (add, reload, solve). check.sh passes (55 tests). The e2e tests could not run here (no Chromium), so they are unverified until CI.
+- Next: screenshots in README, axe a11y pass in Playwright, final docs review.
